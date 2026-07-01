@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qualidade de Vida: Verdades & Mentiras</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+       
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+       
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+       
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { font-size: 2.6rem; text-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+       
+        .container { max-width: 1000px; margin: 0 auto; }
+       
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+       
+        .card {
+            perspective: 1000px;
+            height: 420px;
+            cursor: pointer;
+        }
+       
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+       
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+       
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 30px;
+        }
+       
+        .card-front {
+            background: linear-gradient(135deg, #facc15, #eab308);
+            color: #1e3a8a;
+        }
+       
+        .card-back {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            transform: rotateY(180deg);
+        }
+       
+        .title { font-size: 1.7rem; margin-bottom: 15px; font-weight: 600; }
+        .statement { font-size: 1.2rem; line-height: 1.5; margin: 20px 0; }
+        .result { font-size: 2rem; font-weight: 600; margin: 15px 0; }
+        .true { color: #22c55e; }
+        .false { color: #ef4444; }
+       
+        button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            background: white;
+            color: #1e3a8a;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+       
+        footer { text-align: center; margin-top: 50px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 Qualidade de Vida</h1>
+            <p class="subtitle">Verdades e Mentiras</p>
+            <p>Clique nas cartas para revelar!</p>
+        </header>
+       
+        <div class="cards-grid" id="cardsContainer"></div>
+       
+        <footer>
+            Projeto Educativo • Pense no mundo que queremos • 2026
+        </footer>
+    </div>
+
+    <script>
+        const cardsData = [
+            {
+                title: "Noruega",
+                statement: "A Noruega tem um dos maiores índices de felicidade do mundo.",
+                isTrue: true,
+                explanation: "Verdade. Graças a alto IDH, segurança, natureza e bem-estar social."
+            },
+            {
+                title: "Brasil",
+                statement: "O Brasil está entre os 20 países com melhor qualidade de vida.",
+                isTrue: false,
+                explanation: "Mentira. O Brasil fica geralmente entre as posições 70-90 no ranking mundial."
+            },
+            {
+                title: "Saúde",
+                statement: "Países com saúde pública universal têm melhor qualidade de vida.",
+                isTrue: true,
+                explanation: "Verdade. Países como Canadá, Reino Unido e Portugal mostram isso."
+            },
+            {
+                title: "Dinheiro",
+                statement: "Ter muito dinheiro é o fator mais importante para qualidade de vida.",
+                isTrue: false,
+                explanation: "Mentira. Depois de certa renda, relações sociais, saúde e propósito importam mais."
+            },
+            {
+                title: "Finlândia",
+                statement: "A Finlândia é líder mundial em educação e qualidade de vida.",
+                isTrue: true,
+                explanation: "Verdade. Tem um dos melhores sistemas educacionais e alto bem-estar."
+            },
+            {
+                title: "Meio Ambiente",
+                statement: "Viver em uma cidade com ar poluído não afeta a qualidade de vida.",
+                isTrue: false,
+                explanation: "Mentira. Poluição causa problemas respiratórios e reduz expectativa de vida."
+            },
+            {
+                title: "Desigualdade",
+                statement: "Países com alta desigualdade social costumam ter alta qualidade de vida média.",
+                isTrue: false,
+                explanation: "Mentira. Alta desigualdade geralmente piora a qualidade de vida geral."
+            },
+            {
+                title: "Japão",
+                statement: "O Japão tem uma das maiores expectativas de vida do mundo.",
+                isTrue: true,
+                explanation: "Verdade. Devido a dieta, saúde pública e cultura de longevidade."
+            },
+            {
+                title: "Trabalho",
+                statement: "Trabalhar mais de 50 horas por semana melhora a qualidade de vida.",
+                isTrue: false,
+                explanation: "Mentira. Equilíbrio entre trabalho e vida pessoal é essencial."
+            },
+            {
+                title: "Costa Rica",
+                statement: "A Costa Rica tem alta qualidade de vida apesar de não ser um país rico.",
+                isTrue: true,
+                explanation: "Verdade. Forte foco em sustentabilidade, saúde e felicidade."
+            }
+        ];
+
+        function playSound(url) {
+            const audio = new Audio(url);
+            audio.volume = 0.6;
+            audio.play().catch(() => {});
+        }
+
+        function createCard(card) {
+            const cardEl = document.createElement('div');
+            cardEl.className = 'card';
+            cardEl.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="title">${card.title}</div>
+                        <div class="statement">${card.statement}</div>
+                        <small>Clique para revelar</small>
+                    </div>
+                    <div class="card-back">
+                        <div class="result ${card.isTrue ? 'true' : 'false'}">
+                            ${card.isTrue ? '✅ VERDADE' : '❌ MENTIRA'}
+                        </div>
+                        <div style="margin:15px 0; line-height:1.5;">${card.explanation}</div>
+                        <button onclick="event.stopImmediatePropagation(); this.closest('.card').classList.remove('flipped')">Virar Novamente</button>
+                    </div>
+                </div>
+            `;
+           
+            cardEl.addEventListener('click', () => {
+                const isFlipping = !cardEl.classList.contains('flipped');
+                cardEl.classList.toggle('flipped');
+               
+                if (isFlipping) {
+                    playSound(card.isTrue
+                        ? 'https://freesound.org/data/previews/387/387186_5121236-lq.mp3'
+                        : 'https://freesound.org/data/previews/276/276951_5121236-lq.mp3');
+                }
+            });
+           
+            return cardEl;
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+            cardsData.forEach(card => container.appendChild(createCard(card)));
+        }
+
+        window.onload = renderCards;
+    </script>
+</body>
+</html>
